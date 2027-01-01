@@ -36,6 +36,15 @@
   --display: "Anton", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   --body: "Space Grotesk", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   --header-h: 72px;       /* 顶部导航高度（改它会影响全站 section 的 scroll-margin） */
+  /* 流式排版 token（全设备适配）：clamp 平滑缩放替代断点跳变。
+     hero 名字斜率按双列栏宽校准：1024px 时约 8.5rem，三字不溢出栏宽；
+     1280–1440px 与升级前视觉基本一致，≥1440px 封顶 11rem */
+  --fs-hero: clamp(3.2rem, 0.8rem + 12vw, 11rem);
+  --fs-title: clamp(1.9rem, 1.2rem + 3.2vw, 3.4rem);
+  --fs-lead: clamp(1.02rem, 0.95rem + 0.45vw, 1.25rem);
+  --fs-sub: clamp(1rem, 0.9rem + 0.9vw, 1.5rem);
+  --space-section: clamp(64px, 8vw, 150px); /* 区块纵向间距流式缩放 */
+  --pad-x: clamp(20px, 6vw, 80px);          /* 全站横向边距统一 */
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -64,7 +73,8 @@ body {
 ::-webkit-scrollbar-thumb { background: #2c2c33; border-radius: 5px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
-img, svg { display: block; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; } /* 照片组件的 height:100% 由类选择器覆盖，不受影响 */
 
 a { color: inherit; text-decoration: none; }
 
@@ -104,7 +114,7 @@ section { scroll-margin-top: var(--header-h); }
   top: 50%;
   left: 50%;
   width: 210vw;
-  height: 16vw;
+  height: min(16vw, 360px);
   background: linear-gradient(
     90deg,
     transparent 0%,
@@ -118,7 +128,7 @@ section { scroll-margin-top: var(--header-h); }
 
 
 .beam-3 {
-  height: 22vw;
+  height: min(22vw, 480px);
   background: linear-gradient(
     90deg,
     transparent 0%,
@@ -150,8 +160,8 @@ section { scroll-margin-top: var(--header-h); }
   position: absolute;
   left: 50%;
   top: 42%;
-  width: 110vw;
-  height: 110vw;
+  width: min(110vw, 1900px);
+  height: min(110vw, 1900px);
   transform: translate(-50%, -50%);
   background:
     radial-gradient(ellipse 42% 34% at 34% 38%, var(--accent-subtle) 0%, transparent 70%),
@@ -291,7 +301,7 @@ main,
   min-height: 100svh; /* 移动端地址栏伸缩时不跳动 */
   display: flex;
   align-items: center;
-  padding: calc(var(--header-h) + 40px) clamp(20px, 6vw, 80px) 60px;
+  padding: calc(var(--header-h) + 40px) var(--pad-x) 60px;
   overflow: hidden;
 }
 
@@ -323,8 +333,8 @@ main,
 
 .hero-glow {
   position: absolute;
-  width: 56vw;
-  height: 56vw;
+  width: min(56vw, 950px);
+  height: min(56vw, 950px);
   right: -12vw;
   top: -18vw;
   background: radial-gradient(circle, var(--accent-soft) 0%, transparent 60%);
@@ -642,7 +652,7 @@ main,
 .hero-name {
   font-family: var(--display);
   font-weight: 900;
-  font-size: clamp(4.2rem, 15vw, 11rem);
+  font-size: var(--fs-hero);
   line-height: 1.02;
   letter-spacing: 0.01em;
   text-transform: uppercase;
@@ -650,7 +660,7 @@ main,
 }
 
 .hero-sub {
-  font-size: clamp(1.05rem, 2.2vw, 1.5rem);
+  font-size: var(--fs-sub);
   font-weight: 500;
   color: var(--muted);
   max-width: 640px;
@@ -759,7 +769,7 @@ main,
    ============================================================ */
 
 .section {
-  padding: clamp(90px, 12vh, 150px) clamp(20px, 6vw, 80px);
+  padding: var(--space-section) var(--pad-x);
   max-width: 1440px;
   margin: 0 auto;
 }
@@ -786,7 +796,7 @@ main,
 .section-title {
   font-family: var(--display);
   font-weight: 900;
-  font-size: clamp(2rem, 5vw, 3.4rem);
+  font-size: var(--fs-title);
   line-height: 1.15;
   text-transform: uppercase;
   letter-spacing: 0.005em;
@@ -794,7 +804,7 @@ main,
 }
 
 .lead {
-  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  font-size: var(--fs-lead);
   color: var(--muted);
   max-width: 780px;
   margin-bottom: 44px;
@@ -949,7 +959,7 @@ main,
 /* 成果数据条（毕业论文核心指标） */
 .project-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
   gap: 18px;
   margin-bottom: 26px;
   padding: 20px 22px;
@@ -1079,7 +1089,7 @@ main,
 
 .course-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
   gap: 18px;
 }
 
@@ -1134,7 +1144,7 @@ main,
 
 .skill-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 22px;
 }
 
@@ -1214,7 +1224,7 @@ main,
 
 .site-footer {
   border-top: 1px solid var(--line);
-  padding: 40px clamp(20px, 6vw, 80px);
+  padding: 40px var(--pad-x);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1484,8 +1494,7 @@ main,
     max-width: 100%;
     text-align: center;
   }
-  .hero-name { font-size: clamp(3.6rem, 17vw, 4.2rem); }
-  .hero-sub { font-size: 1rem; margin-bottom: 32px; }
+  .hero-sub { margin-bottom: 32px; }
   .hero-cta { margin-bottom: 40px; }
   .hero-cta .btn { width: 100%; justify-content: center; }
   .hero-next { font-size: 0.72rem; letter-spacing: 0.14em; gap: 10px; }
@@ -1496,8 +1505,7 @@ main,
   .marquee { padding: 12px 0; }
   .marquee-track span { font-size: 1rem; }
 
-  /* 区块间距小屏收紧 */
-  .section { padding: 64px 20px; }
+  /* 区块间距由 --space-section 流式控制，小屏自然收至 64px */
   .section-title { margin-bottom: 24px; }
   .lead { margin-bottom: 32px; }
   .about-quote { padding: 24px 20px 24px 42px; }
@@ -1534,6 +1542,154 @@ main,
   /* 背景材质小屏降模糊半径，省 GPU */
   .beam { filter: blur(26px); }
   .liquid-glow { filter: blur(40px); }
+}
+
+
+/* ============================================================
+   全设备适配（2027-01）：320px → 4K / 折叠屏 / 平板 / 横屏手机
+   原则：流式 clamp 打底，布局断点只管列数与排列方式
+   ============================================================ */
+
+/* 大手机 / 折叠屏展开：课程卡两列（430px 起），技能卡 600px 起两列 */
+@media (min-width: 430px) and (max-width: 960px) {
+  .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 600px) and (max-width: 960px) {
+  .skill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 大手机/平板单列 hero：工卡放大撑住版面（原 30vw 在 600–960px 只有 280px） */
+@media (min-width: 561px) and (max-width: 960px) {
+  .id-card { width: clamp(320px, 52vw, 420px); }
+  .id-card .photo-container { height: clamp(320px, 58vw, 460px); }
+}
+
+/* 平板竖屏（761–900px）：导航收紧字距，单列 hero 工卡不贴边 */
+@media (min-width: 761px) and (max-width: 900px) {
+  .main-nav { gap: 18px; }
+  .main-nav a { font-size: 0.78rem; letter-spacing: 0.14em; }
+  .hero-inner { max-width: 640px; }
+}
+
+/* 平板横屏 / 小笔记本（901–1100px）：hero 双列比例微调，
+   项目卡恢复双列（960px 单列时雷达图 aspect-ratio 会撑得过高） */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .hero-inner { grid-template-columns: 1.05fr 0.95fr; }
+  .project-featured { grid-template-columns: 1fr 1fr; }
+  .project-visual { min-height: 260px; }
+}
+/* 761–960px 单列项目卡：雷达图限宽居中，不随屏宽等比长高 */
+@media (min-width: 761px) and (max-width: 960px) {
+  .project-visual { max-width: 520px; width: 100%; margin: 0 auto; }
+}
+
+/* 触摸设备（平板横屏、触屏笔记本）：触摸目标 ≥44px，不依赖宽度断点 */
+@media (pointer: coarse) {
+  .main-nav a { padding-top: 12px; padding-bottom: 12px; }
+  .brand { padding: 10px 0; }
+  .lang-toggle { min-height: 44px; display: inline-flex; align-items: center; }
+  .footer-top { padding: 12px 0; }
+  .btn { min-height: 48px; }
+  .chip { padding-top: 9px; padding-bottom: 9px; }
+}
+
+/* 极小屏 ≤360px（含折叠屏外屏 320px）：全面收一档，不溢出不贴边 */
+@media (max-width: 360px) {
+  :root { --pad-x: 16px; }
+  .site-header { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .brand { font-size: 1.3rem; }
+  .lang-toggle { padding: 10px 12px; }
+  .hero-kicker { font-size: 0.68rem; letter-spacing: 0.1em; padding: 6px 12px; }
+  .hero-cta { gap: 12px; }
+  .btn { padding: 14px 20px; font-size: 0.9rem; }
+  .id-card { padding: 10px; border-radius: 18px; }
+  .id-card .photo-container { height: clamp(240px, 72vw, 300px); }
+  .id-name { font-size: 1.2rem; }
+  .id-card-role { font-size: 0.76rem; letter-spacing: 0.1em; }
+  .marquee-track span { font-size: 0.95rem; }
+  .about-quote { padding: 22px 16px 22px 38px; }
+  .timeline { padding-left: 22px; }
+  .timeline-marker { left: -29px; }
+  .project-featured { padding: 20px 16px; }
+  .project-stats { gap: 10px; padding: 12px; }
+  .stat-num { font-size: 1.3rem; }
+  .course-card { padding: 20px 16px; }
+  .skill-card { padding: 24px 18px; }
+  .contact-actions .btn { font-size: 0.88rem; padding-left: 12px; padding-right: 12px; }
+}
+
+/* 横屏手机（高度 ≤500px）：hero 不撑满屏高，双列紧凑排列 */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --header-h: 56px; }
+  .hero {
+    min-height: 0;
+    padding-top: calc(var(--header-h) + 28px);
+    padding-bottom: 40px;
+  }
+  .hero-inner {
+    grid-template-columns: 1.1fr 0.9fr;
+    text-align: left;
+    gap: clamp(24px, 4vw, 48px);
+  }
+  .hero-content { order: 1; }
+  .hero-photo { order: 2; }
+  .hero-sub { margin-left: 0; margin-right: 0; margin-bottom: 22px; }
+  .hero-cta { justify-content: flex-start; margin-bottom: 24px; }
+  .hero-cta .btn { width: auto; }
+  .hero-next { justify-content: flex-start; }
+  .hero-kicker { margin-bottom: 16px; }
+  .hero-name { font-size: clamp(2.6rem, 9vw, 4.5rem); }
+  .id-card { width: min(300px, 38vw); padding: 10px; }
+  .id-card .photo-container { height: min(44svh, 280px); }
+  .id-card-info { padding: 10px 6px 4px; }
+  .id-card-divider, .id-card-id { display: none; }
+  .hero-watermark { font-size: 8rem; }
+  .section { padding-top: 56px; padding-bottom: 56px; }
+  .project-visual { min-height: 220px; }
+}
+
+/* 大屏 ≥1600px：内容区放大并居中，全幅区块（alt/页脚/顶栏）边距同步对齐 */
+@media (min-width: 1600px) {
+  .section { max-width: 1560px; }
+  .hero-inner { max-width: 1520px; }
+  .section-alt, .site-footer {
+    padding-left: max(var(--pad-x), calc((100vw - 1560px) / 2));
+    padding-right: max(var(--pad-x), calc((100vw - 1560px) / 2));
+  }
+  .site-header {
+    padding-left: max(48px, calc((100vw - 1560px) / 2));
+    padding-right: max(48px, calc((100vw - 1560px) / 2));
+  }
+  .hero {
+    padding-left: max(var(--pad-x), calc((100vw - 1520px) / 2));
+    padding-right: max(var(--pad-x), calc((100vw - 1520px) / 2));
+  }
+}
+
+/* 超宽 / 4K ≥2200px：再放大一档，字号上限同步抬高，不糊不散 */
+@media (min-width: 2200px) {
+  :root {
+    --fs-hero: clamp(3.2rem, 0.8rem + 12vw, 12.5rem);
+    --fs-title: clamp(1.9rem, 1.2rem + 3.2vw, 3.8rem);
+    --fs-lead: clamp(1.02rem, 0.95rem + 0.45vw, 1.35rem);
+  }
+  body { font-size: 17px; }
+  .section { max-width: 1720px; }
+  .hero-inner { max-width: 1680px; }
+  .section-alt, .site-footer {
+    padding-left: max(var(--pad-x), calc((100vw - 1720px) / 2));
+    padding-right: max(var(--pad-x), calc((100vw - 1720px) / 2));
+  }
+  .site-header {
+    padding-left: max(48px, calc((100vw - 1720px) / 2));
+    padding-right: max(48px, calc((100vw - 1720px) / 2));
+  }
+  .hero {
+    padding-left: max(var(--pad-x), calc((100vw - 1680px) / 2));
+    padding-right: max(var(--pad-x), calc((100vw - 1680px) / 2));
+  }
+  .timeline { max-width: 960px; }
+  .lead { max-width: 860px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
