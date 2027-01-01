@@ -2,25 +2,36 @@
    史瑞祺 · 个人简历 | Lando Norris 风格深色主题
    ------------------------------------------------------------
    修改指南：
-   - 想换主题色（现在是橙色）：改下面 :root 里的 --accent 和 --accent-soft
+   - 想换主题色：改下面 :root 里的橙色阶 token（--accent-deep/--accent/--accent-bright）
    - 想换背景深浅：改 --bg / --bg-2 / --panel
    - 想换字体：改 --display（大标题）和 --body（正文）
    - 页面结构在 index.html，文案在 js/main.js 的 I18N 对象里
    ============================================================ */
 
 :root {
-  /* 背景色系（由深到浅） */
+  /* 背景灰阶（暖灰，由深到浅） */
   --bg: #0a0a0b;          /* 页面主背景 */
-  --bg-2: #101013;        /* 交替区块（技能/经历区）背景 */
-  --panel: #151519;       /* 卡片/浮层面板背景 */
-  /* 文字颜色 */
+  --bg-2: #101013;        /* 交替区块背景 */
+  --panel: #151519;       /* 卡片/浮层面板 */
+  --panel-2: #1a1a1f;     /* 卡片 hover 抬升面 */
   --text: #f4f4f2;        /* 主文字（近白） */
   --muted: #9aa0a6;       /* 次要文字（灰） */
-  /* 线条与分隔 */
   --line: #26262c;        /* 边框 / 分隔线 */
-  /* 主题色（品牌色）—— 全局唯一，改这里即可换整套配色 */
-  --accent: #ff8000;      /* 橙色点缀：按钮、图标、高亮 */
-  --accent-soft: rgba(255, 128, 0, 0.14); /* 主题色的半透明底（图标底板、标签底色） */
+  /* 品牌橙色阶：以 #ff8000（HSL 30/100%/50%）为基准系统推导 */
+  --accent-deep: #b35400;   /* 深橙：按下态、深色描边 */
+  --accent: #ff8000;        /* 主色：按钮、图标、高亮 */
+  --accent-bright: #ffa040; /* 亮橙：hover、高光 */
+  --accent-pale: #ffc27d;   /* 浅橙：光晕中心、细节点缀 */
+  /* 主色透明度只留三档语义 token（原 8 档手写 rgba 已收敛） */
+  --accent-subtle: var(--accent-subtle);  /* 极淡底光、氛围 */
+  --accent-soft: var(--accent-soft);    /* 标签底、图标底板 */
+  --accent-strong: var(--accent-strong);  /* 边框、投影、光晕 */
+  /* 动效 token（Emil 标准）：入场 ease-out，永不 ease-in；只动 transform/opacity */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-press: 140ms;  /* 按钮按压回弹 */
+  --dur-fast: 200ms;   /* 链接/标签 hover */
+  --dur-med: 280ms;    /* 卡片、下拉、菜单 */
   /* 字体（Anton 英文标题 + 思源黑体中文；Space Grotesk 英文正文） */
   --display: "Anton", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   --body: "Space Grotesk", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
@@ -36,7 +47,7 @@ body {
   color: var(--text);
   font-family: var(--body);
   font-size: 16px;
-  line-height: 1.7;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -58,34 +69,18 @@ section { scroll-margin-top: var(--header-h); }
 .accent { color: var(--accent); }
 
 /* ============================================================
-   背景动画层 — 柔光色块 + 尘埃粒子（不抢眼）
+   背景层 — 2 条光束 + 液态渐变材质（2027-01 做减法）
    ------------------------------------------------------------
-   想调背景动画的强度/颜色/粒子密度：
-   - 柔光色块：改下面 .orb-1/2/3 的透明度与 @keyframes orb-drift-* 的位移幅度
-   - 尘埃粒子：逻辑在 js/main.js 的 initBgParticles（密度在 makeParticle/resize）
-   ============================================================ */
+   视觉：2 条斜向柔光光束缓慢扫过，液态渐变层垫底增强纵深。
+   想调：光束颜色/透明度改 .beam-1/.beam-3 的渐变（引用 accent token）；
+   扫动速度改 @keyframes beam-sweep-* 时长；材质强度改 .liquid-glow。
 
-/* ============================================================
-   背景动画层 — Beams 扫射光束 + 氛围光 + 尘埃粒子
-   ------------------------------------------------------------
-   视觉：4 条斜向柔光光束在深色背景上缓慢扫过（舞台射灯感），
-         中央一层极淡氛围光增强纵深，粒子细节叠加其上。
-   想调背景动画：
-   - 光束颜色/透明度：改 .beam-1~4 的 background（linear-gradient 里的 rgba）
-   - 光束扫动速度/范围：改 @keyframes beam-sweep-* 的时长与 translate 值
-   - 光束数量：增删 index.html 里 .beams 的 span（复制一个带新类名 + 加对应样式）
-   - 尘埃粒子：逻辑在 js/main.js 的 initBgParticles（密度在 makeParticle/resize）
-   ============================================================ */
-
-.bg-anim,
-.bg-canvas {
+.bg-anim {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
 }
-
-.bg-canvas { opacity: 0.9; }
 
 .bg-anim { overflow: hidden; }
 
@@ -105,7 +100,7 @@ section { scroll-margin-top: var(--header-h); }
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 128, 0, 0.13) 50%,
+    var(--accent-subtle) 50%,
     transparent 100%
   );
   filter: blur(46px);
@@ -113,83 +108,54 @@ section { scroll-margin-top: var(--header-h); }
   will-change: transform;
 }
 
-.beam-2 {
-  height: 12vw;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(70, 150, 190, 0.10) 50%,
-    transparent 100%
-  );
-  animation: beam-sweep-2 48s ease-in-out infinite alternate-reverse;
-}
 
 .beam-3 {
   height: 22vw;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 200, 150, 0.09) 50%,
+    var(--accent-subtle) 50%,
     transparent 100%
   );
   animation: beam-sweep-3 56s ease-in-out infinite alternate;
 }
 
-.beam-4 {
-  height: 9vw;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(150, 130, 255, 0.09) 50%,
-    transparent 100%
-  );
-  animation: beam-sweep-4 38s ease-in-out infinite alternate-reverse;
-}
 
 .beam-1 { animation: beam-sweep-1 44s ease-in-out infinite alternate; }
 
-/* 四条光束各自的扫动路径（角度固定，仅水平位移，形成“扫过”感） */
+/* 两条光束各自的扫动路径（角度固定，仅水平位移，形成“扫过”感） */
 @keyframes beam-sweep-1 {
   from { transform: translate(-70vw, -50%) rotate(-24deg); }
   to { transform: translate(30vw, -50%) rotate(-24deg); }
 }
 
-@keyframes beam-sweep-2 {
-  from { transform: translate(35vw, -50%) rotate(-32deg); }
-  to { transform: translate(-65vw, -50%) rotate(-32deg); }
-}
 
 @keyframes beam-sweep-3 {
   from { transform: translate(-55vw, -50%) rotate(-18deg); }
   to { transform: translate(45vw, -50%) rotate(-18deg); }
 }
 
-@keyframes beam-sweep-4 {
-  from { transform: translate(20vw, -50%) rotate(-40deg); }
-  to { transform: translate(-80vw, -50%) rotate(-40deg); }
-}
 
-/* 中央氛围光：极淡的橙青色光晕，增强纵深，几乎不可察觉但让背景不单调 */
-.aurora-glow {
+/* 液态渐变材质层（Paper Shaders 思路的纯 CSS 版）：多层径向渐变缓慢漂移，
+   替代原 aurora 氛围光；只动 transform/opacity，克制不抢戏 */
+.liquid-glow {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 90vw;
-  height: 90vw;
+  top: 42%;
+  width: 110vw;
+  height: 110vw;
   transform: translate(-50%, -50%);
-  background: radial-gradient(
-    ellipse at center,
-    rgba(255, 128, 0, 0.07) 0%,
-    rgba(70, 150, 190, 0.05) 40%,
-    transparent 70%
-  );
-  filter: blur(90px);
-  animation: glow-breathe 12s ease-in-out infinite alternate;
+  background:
+    radial-gradient(ellipse 42% 34% at 34% 38%, var(--accent-subtle) 0%, transparent 70%),
+    radial-gradient(ellipse 38% 30% at 68% 62%, rgba(255, 160, 64, 0.05) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 45% at 50% 50%, rgba(255, 194, 125, 0.04) 0%, transparent 75%);
+  filter: blur(70px);
+  animation: liquid-drift 26s var(--ease-in-out) infinite alternate;
 }
 
-@keyframes glow-breathe {
-  from { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+@keyframes liquid-drift {
+  from { opacity: 0.75; transform: translate(-52%, -50%) scale(1) rotate(0deg); }
+  to { opacity: 1; transform: translate(-48%, -52%) scale(1.08) rotate(6deg); }
 }
 
 /* 内容层置于背景动画之上 */
@@ -213,7 +179,7 @@ main,
   align-items: center;
   justify-content: space-between;
   padding: 0 clamp(20px, 4vw, 48px);
-  transition: background 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease;
+  transition: background var(--dur-med) var(--ease-out), border-color var(--dur-med) var(--ease-out), backdrop-filter var(--dur-med) var(--ease-out);
   border-bottom: 1px solid transparent;
 }
 
@@ -244,7 +210,8 @@ main,
   color: var(--muted);
   position: relative;
   padding: 6px 0;
-  transition: color 0.25s ease;
+  display: inline-block;
+  transition: color var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
 
 .main-nav a::after {
@@ -257,7 +224,7 @@ main,
   background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.3s ease;
+  transition: transform var(--dur-med) var(--ease-out);
 }
 
 .main-nav a:hover,
@@ -279,7 +246,7 @@ main,
   padding: 8px 16px;
   border-radius: 999px;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: transform var(--dur-press) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
 .lang-toggle:hover {
@@ -302,7 +269,7 @@ main,
   width: 24px;
   height: 2px;
   background: var(--text);
-  transition: transform 0.3s ease, opacity 0.3s ease;
+  transition: transform var(--dur-med) var(--ease-out), opacity var(--dur-med) var(--ease-out);
 }
 
 /* ============================================================
@@ -338,8 +305,8 @@ main,
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: 84px 84px;
   -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 78%);
   mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 78%);
@@ -351,7 +318,7 @@ main,
   height: 56vw;
   right: -12vw;
   top: -18vw;
-  background: radial-gradient(circle, rgba(255, 128, 0, 0.20) 0%, transparent 60%);
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 60%);
   animation: glow-pulse 7s ease-in-out infinite;
 }
 
@@ -369,7 +336,7 @@ main,
   line-height: 1;
   letter-spacing: 0.02em;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.07);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.05);
   user-select: none;
 }
 
@@ -415,17 +382,17 @@ main,
   backdrop-filter: blur(14px);
   transform-style: preserve-3d;
   transform: rotateX(0deg) rotateY(0deg);
-  transition: transform 0.18s ease-out, box-shadow 0.3s ease;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-med) var(--ease-out);
   will-change: transform;
 }
 
 .id-card.is-tilting {
-  transition: transform 0.08s ease-out;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .id-card.is-hovering-card {
   box-shadow:
-    0 30px 70px -18px rgba(255, 128, 0, 0.28),
+    0 30px 70px -18px var(--accent-strong),
     0 24px 60px -18px rgba(0, 0, 0, 0.7),
     inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
@@ -440,11 +407,11 @@ main,
   border-radius: 22px;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--dur-med) var(--ease-out);
   background: radial-gradient(
     circle at var(--sx, 50%) var(--sy, 50%),
-    rgba(255, 200, 120, 0.18) 0%,
-    rgba(255, 128, 0, 0.06) 35%,
+    var(--accent-soft) 0%,
+    var(--accent-subtle) 35%,
     transparent 65%
   );
   z-index: 3;
@@ -544,7 +511,7 @@ main,
 .photo-xray {
   z-index: 2;
   opacity: 0;
-  transition: opacity 0.15s ease;
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 
 .photo-container.is-hovering .photo-xray { opacity: 1; }
@@ -556,7 +523,7 @@ main,
   z-index: 3;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--dur-med) var(--ease-out);
 }
 
 .photo-container.is-hovering .photo-xray-mask { opacity: 1; }
@@ -572,10 +539,10 @@ main,
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.6);
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity var(--dur-med) var(--ease-out), transform var(--dur-med) var(--ease-out);
   box-shadow:
-    0 0 20px rgba(255, 128, 0, 0.3),
-    inset 0 0 20px rgba(255, 128, 0, 0.1);
+    0 0 20px var(--accent-strong),
+    inset 0 0 20px var(--accent-subtle);
 }
 
 .photo-container.is-hovering .photo-xray-ring {
@@ -587,7 +554,7 @@ main,
   content: "";
   position: absolute;
   inset: 6px;
-  border: 1px solid rgba(255, 128, 0, 0.4);
+  border: 1px solid var(--accent-strong);
   border-radius: 50%;
 }
 
@@ -600,7 +567,7 @@ main,
   font-family: var(--display);
   font-size: 1.5rem;
   color: var(--accent);
-  text-shadow: 0 0 10px rgba(255, 128, 0, 0.6);
+  text-shadow: 0 0 10px var(--accent-strong);
 }
 
 .photo-xray-label {
@@ -615,7 +582,7 @@ main,
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.45);
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--dur-med) var(--ease-out);
 }
 
 .photo-container.is-hovering .photo-xray-label { opacity: 0; }
@@ -647,12 +614,12 @@ main,
   height: 8px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 0 rgba(255, 128, 0, 0.6);
+  box-shadow: 0 0 0 0 var(--accent-strong);
   animation: ping 2s infinite;
 }
 
 @keyframes ping {
-  0% { box-shadow: 0 0 0 0 rgba(255, 128, 0, 0.55); }
+  0% { box-shadow: 0 0 0 0 var(--accent-strong); }
   70% { box-shadow: 0 0 0 9px rgba(255, 128, 0, 0); }
   100% { box-shadow: 0 0 0 0 rgba(255, 128, 0, 0); }
 }
@@ -688,7 +655,7 @@ main,
   text-transform: uppercase;
   border-radius: 4px;
   cursor: pointer;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
 .btn svg { width: 18px; height: 18px; }
@@ -700,12 +667,12 @@ main,
   background: var(--accent);
   color: #0a0a0b;
   border: 1px solid var(--accent);
-  box-shadow: 0 0 0 0 rgba(255, 128, 0, 0.35);
+  box-shadow: 0 0 0 0 var(--accent-strong);
 }
 
 .btn-primary:hover {
   transform: translateY(-3px);
-  box-shadow: 0 14px 34px -8px rgba(255, 128, 0, 0.5);
+  box-shadow: 0 14px 34px -8px var(--accent-strong);
 }
 
 .btn-ghost {
@@ -791,7 +758,7 @@ main,
 
 .kicker {
   font-size: 0.85rem;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.34em;
   text-transform: uppercase;
   color: var(--accent);
   margin-bottom: 18px;
@@ -807,7 +774,7 @@ main,
   font-size: clamp(2rem, 5vw, 3.4rem);
   line-height: 1.15;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.005em;
   margin-bottom: 32px;
 }
 
@@ -927,7 +894,7 @@ main,
   text-transform: uppercase;
   color: var(--accent);
   background: var(--accent-soft);
-  border: 1px solid rgba(255, 128, 0, 0.35);
+  border: 1px solid var(--accent-strong);
   padding: 6px 14px;
   border-radius: 999px;
   margin-bottom: 18px;
@@ -943,10 +910,10 @@ main,
   border-radius: 16px;
   padding: clamp(28px, 4vw, 52px);
   margin-bottom: 72px;
-  transition: border-color 0.3s ease;
+  transition: border-color var(--dur-med) var(--ease-out);
 }
 
-.project-featured:hover { border-color: rgba(255, 128, 0, 0.5); }
+.project-featured:hover { border-color: var(--accent-strong); }
 
 .project-title {
   font-family: var(--display);
@@ -1007,7 +974,7 @@ main,
   border: 1px solid var(--line);
   padding: 7px 14px;
   border-radius: 999px;
-  transition: border-color 0.25s ease, color 0.25s ease;
+  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
 
 .chip:hover { border-color: var(--accent); color: var(--accent); }
@@ -1045,7 +1012,7 @@ main,
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px solid rgba(255, 128, 0, 0.35);
+  border: 1px solid var(--accent-strong);
 }
 
 .radar-ring.r2 { inset: 22%; }
@@ -1055,7 +1022,7 @@ main,
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, rgba(255, 128, 0, 0.5) 0deg, transparent 70deg);
+  background: conic-gradient(from 0deg, var(--accent-strong) 0deg, transparent 70deg);
   animation: sweep 4.5s linear infinite;
 }
 
@@ -1073,7 +1040,7 @@ main,
   margin: -5px 0 0 -5px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 5px rgba(255, 128, 0, 0.25), 0 0 24px rgba(255, 128, 0, 0.8);
+  box-shadow: 0 0 0 5px var(--accent-strong), 0 0 24px var(--accent-strong);
   animation: dot-pulse 2.4s ease-in-out infinite;
 }
 
@@ -1106,13 +1073,13 @@ main,
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 26px 24px;
-  transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+  transition: transform var(--dur-med) var(--ease-out), border-color var(--dur-med) var(--ease-out), background var(--dur-med) var(--ease-out);
 }
 
 .course-card:hover {
   transform: translateY(-6px);
   border-color: var(--accent);
-  background: #1a1a1f;
+  background: var(--panel-2);
 }
 
 /* 课程卡片顶部配图（SVG 插画，橙色线条风格） */
@@ -1122,16 +1089,16 @@ main,
   color: var(--accent);
   padding: 10px;
   background: var(--accent-soft);
-  border: 1px solid rgba(255, 128, 0, 0.28);
+  border: 1px solid var(--accent-strong);
   border-radius: 12px;
   margin-bottom: 18px;
-  transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+  transition: transform var(--dur-med) var(--ease-out), background var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out);
 }
 
 .course-card:hover .course-icon {
   transform: translateY(-3px) scale(1.05);
-  background: rgba(255, 128, 0, 0.22);
-  box-shadow: 0 8px 20px -6px rgba(255, 128, 0, 0.4);
+  background: var(--accent-soft);
+  box-shadow: 0 8px 20px -6px var(--accent-strong);
 }
 
 .course-title {
@@ -1161,7 +1128,7 @@ main,
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 34px 30px;
-  transition: transform 0.3s ease, border-color 0.3s ease;
+  transition: transform var(--dur-med) var(--ease-out), border-color var(--dur-med) var(--ease-out);
 }
 
 .skill-card:hover {
@@ -1254,7 +1221,8 @@ main,
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--muted);
-  transition: color 0.25s ease;
+  display: inline-block;
+  transition: color var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
 
 .footer-top:hover { color: var(--accent); }
@@ -1267,7 +1235,6 @@ main,
 .reveal {
   opacity: 0;
   transform: translateY(28px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
 }
 
 .reveal.visible {
@@ -1275,16 +1242,7 @@ main,
   transform: none;
 }
 
-.course-grid .reveal:nth-child(2) { transition-delay: 0.06s; }
-.course-grid .reveal:nth-child(3) { transition-delay: 0.12s; }
-.course-grid .reveal:nth-child(4) { transition-delay: 0.18s; }
-.course-grid .reveal:nth-child(5) { transition-delay: 0.06s; }
-.course-grid .reveal:nth-child(6) { transition-delay: 0.12s; }
-.course-grid .reveal:nth-child(7) { transition-delay: 0.18s; }
-.course-grid .reveal:nth-child(8) { transition-delay: 0.24s; }
 
-.skill-grid .reveal:nth-child(2) { transition-delay: 0.1s; }
-.skill-grid .reveal:nth-child(3) { transition-delay: 0.2s; }
 
 /* ============================================================
    自定义光标 — 橙色点 + 跟随环 + 拖尾粒子
@@ -1317,7 +1275,7 @@ main,
     margin: -4px 0 0 -4px;
     border-radius: 50%;
     background: var(--accent);
-    box-shadow: 0 0 8px rgba(255, 128, 0, 0.6);
+    box-shadow: 0 0 8px var(--accent-strong);
     pointer-events: none;
     z-index: 9999;
     transform: translate3d(0, 0, 0);
@@ -1333,22 +1291,18 @@ main,
     height: 36px;
     margin: -18px 0 0 -18px;
     border-radius: 50%;
-    border: 1.5px solid rgba(255, 128, 0, 0.65);
+    border: 1.5px solid var(--accent-strong);
     pointer-events: none;
     z-index: 9998;
     transform: translate3d(0, 0, 0);
     will-change: transform;
-    transition: width 0.25s ease, height 0.25s ease, margin 0.25s ease,
-                border-color 0.25s ease, background 0.25s ease;
+    transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
   }
 
   /* 悬停可交互元素时圆环放大（按钮/链接/卡片/照片） */
   .cursor-ring.is-active {
-    width: 60px;
-    height: 60px;
-    margin: -30px 0 0 -30px;
-    border-color: rgba(255, 128, 0, 0.9);
-    background: rgba(255, 128, 0, 0.10);
+    border-color: var(--accent-strong);
+    background: var(--accent-subtle);
   }
 
   /* 拖尾粒子画布：全屏，指针不响应 */
@@ -1359,6 +1313,25 @@ main,
     pointer-events: none;
   }
 }
+
+
+/* ============================================================
+   按压回弹（Emil 标准）：可交互元素 :active 缩放到 0.97，
+   大卡片用 0.99 避免夸张；时长 --dur-press，只动 transform
+   ============================================================ */
+.btn:active,
+.lang-toggle:active,
+.nav-burger:active,
+.chip:active { transform: scale(0.97); }
+
+.btn-primary:active { background: var(--accent-deep); }
+
+.main-nav a:active,
+.footer-top:active { transform: scale(0.97); }
+
+.course-card:active,
+.skill-card:active,
+.project-featured:active { transform: translateY(-2px) scale(0.99); }
 
 /* ============================================================
    响应式
@@ -1404,7 +1377,7 @@ main,
     border-bottom: 1px solid var(--line);
     padding: 8px 24px 18px;
     transform: translateY(-120%);
-    transition: transform 0.35s ease;
+    transition: transform var(--dur-med) var(--ease-out);
   }
 
   .site-header.nav-open .main-nav { transform: translateY(0); }
@@ -1443,7 +1416,6 @@ main,
   .kicker-dot,
   .radar-dot,
   .beam,
-  .aurora-glow,
-  .bg-canvas { animation: none; }
+  .liquid-glow { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
