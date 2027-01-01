@@ -328,25 +328,104 @@
     });
   }
 
-  /* ---------- 滚动入场动效 ---------- */
-  function initReveal() {
+  /* ---------- GSAP 滚动编排 ----------
+     - section 标题/ kicker 入场、项目卡与技能卡 stagger、经历条目滑入、
+       数据条数字滚动、Hero 入场序列
+     - 降级：prefers-reduced-motion 或 GSAP CDN 加载失败时直接显示全部内容
+     - 只动 transform/opacity；动画结束后清掉内联样式，hover 效果不受影响
+  */
+  function initGsapScroll() {
     var items = document.querySelectorAll(".reveal");
-    if (!("IntersectionObserver" in window)) {
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") {
       items.forEach(function (el) { el.classList.add("visible"); });
       return;
     }
-    var observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
-    items.forEach(function (el) { observer.observe(el); });
+    gsap.registerPlugin(ScrollTrigger);
+    var EASE = "power3.out";
+
+    function revealIn(targets, vars) {
+      gsap.utils.toArray(targets).forEach(function (el) {
+        gsap.fromTo(el,
+          { opacity: 0, y: vars.y || 36, x: vars.x || 0 },
+          {
+            opacity: 1, y: 0, x: 0,
+            duration: vars.duration || 0.9,
+            delay: vars.delay || 0,
+            ease: EASE,
+            scrollTrigger: { trigger: vars.trigger || el, start: "top 86%", once: true },
+            onComplete: function () {
+              el.classList.add("visible");
+              gsap.set(el, { clearProps: "transform,opacity" });
+            }
+          });
+      });
+    }
+
+    // Hero 入场序列
+    gsap.timeline({ defaults: { ease: EASE } })
+      .fromTo(".hero-kicker", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7 })
+      .fromTo(".hero-name", { opacity: 0, y: 56 }, { opacity: 1, y: 0, duration: 1.0 }, "-=0.45")
+      .fromTo(".hero-sub", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8 }, "-=0.6")
+      .fromTo(".hero-cta .btn", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08 }, "-=0.5")
+      .fromTo(".hero-next", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6 }, "-=0.4")
+      .fromTo(".id-card", { opacity: 0, y: 40, scale: 0.98 },
+        { opacity: 1, y: 0, scale: 1, duration: 1.0,
+          clearProps: "transform,opacity" }, "-=0.9");
+
+    // 各 section：kicker + 标题
+    gsap.utils.toArray(".section").forEach(function (sec) {
+      var kicker = sec.querySelector(".kicker");
+      var title = sec.querySelector(".section-title");
+      if (kicker) revealIn([kicker], { y: 16, duration: 0.6, trigger: sec });
+      if (title) revealIn([title], { y: 44, duration: 0.95, delay: 0.08, trigger: sec });
+    });
+
+    // 关于我正文与引言
+    revealIn(".lead", { y: 28, duration: 0.85 });
+    revealIn(".about-quote", { y: 28, duration: 0.85, delay: 0.1 });
+
+    // 经历条目：左侧滑入 stagger
+    gsap.utils.toArray(".timeline-item").forEach(function (el, i) {
+      revealIn([el], { x: -28, y: 0, duration: 0.85, delay: i * 0.12, trigger: ".timeline" });
+    });
+
+    // 项目大卡 + 课程卡 stagger
+    revealIn(".project-featured", { y: 52, duration: 1.0 });
+    gsap.utils.toArray(".course-card").forEach(function (el, i) {
+      revealIn([el], { y: 36, duration: 0.75, delay: (i % 4) * 0.07, trigger: ".course-grid" });
+    });
+
+    // 技能卡 stagger
+    gsap.utils.toArray(".skill-card").forEach(function (el, i) {
+      revealIn([el], { y: 36, duration: 0.8, delay: i * 0.1, trigger: ".skill-grid" });
+    });
+
+    // 联系区
+    revealIn(".contact-sub", { y: 24, duration: 0.8 });
+    revealIn(".contact-actions .btn", { y: 18, duration: 0.6 });
+
+    // 数据条数字滚动（保留原格式：千分位 / 小数位 / % / 万 后缀）
+    gsap.utils.toArray(".stat-num").forEach(function (el) {
+      var raw = el.textContent.trim();
+      var match = raw.match(/^([\d,]+(?:\.\d+)?)(.*)$/);
+      if (!match) return;
+      var target = parseFloat(match[1].replace(/,/g, ""));
+      var suffix = match[2] || "";
+      var decimals = (match[1].split(".")[1] || "").length;
+      var grouped = match[1].indexOf(",") > -1;
+      var obj = { val: 0 };
+      gsap.to(obj, {
+        val: target, duration: 1.4, ease: "power2.out",
+        scrollTrigger: { trigger: el, start: "top 90%", once: true },
+        onUpdate: function () {
+          var text = obj.val.toFixed(decimals);
+          if (grouped) text = Number(text).toLocaleString("en-US");
+          el.textContent = text + suffix;
+        },
+        onComplete: function () { el.textContent = raw; }
+      });
+    });
   }
 
   /* ---------- 导航滚动高亮 ---------- */
@@ -529,80 +608,6 @@
     });
   }
 
-  /* ---------- 背景尘埃粒子（缓慢漂浮、轻微闪烁） ----------
-     作用：整页背景的微光尘埃（canvas 全屏覆盖，跟随滚动？不，它是 fixed 固定在视口）。
-     常用调整：
-     - 粒子密度：改 resize() 里 count 的计算（/40000 是每多少平方像素一粒）
-     - 粒子颜色：warm=true 走暖橙 #ff9a45，否则冷白 #e8ecf2，改 drawParticles 里的 fillStyle
-     - 上浮速度：改 makeParticle 的 speed（0.08–0.28）
-     - 想整体关掉背景粒子：删除 index.html 里的 <canvas class="bg-canvas">
-  */
-  function initBgParticles() {
-    var canvas = document.querySelector(".bg-canvas");
-    if (!canvas) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      canvas.remove();
-      return;
-    }
-    var ctx = canvas.getContext("2d");
-    var particles = [];
-    var rafId = null;
-    var width = 0;
-    var height = 0;
-
-    function makeParticle(initial) {
-      return {
-        x: Math.random() * width,
-        y: initial ? Math.random() * height : height + 4,
-        size: 0.5 + Math.random() * 1.7,
-        speed: 0.08 + Math.random() * 0.28,
-        sway: 0.2 + Math.random() * 0.6,
-        phase: Math.random() * Math.PI * 2,
-        warm: Math.random() > 0.65
-      };
-    }
-
-    function resize() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // 密度：每约 4 万平方像素 1 粒，上限 55 粒，保持淡雅
-      var count = Math.max(24, Math.min(55, Math.round((width * height) / 40000)));
-      particles = [];
-      for (var i = 0; i < count; i++) particles.push(makeParticle(true));
-    }
-
-    function draw(t) {
-      ctx.clearRect(0, 0, width, height);
-      for (var i = 0; i < particles.length; i++) {
-        var p = particles[i];
-        p.y -= p.speed;
-        p.x += Math.sin(t * 0.0004 + p.phase) * 0.12;
-        if (p.y < -6) {
-          particles[i] = makeParticle(false);
-          continue;
-        }
-        // 呼吸式闪烁
-        var twinkle = 0.5 + 0.5 * Math.sin(t * 0.001 + p.phase);
-        ctx.globalAlpha = (0.08 + 0.2 * twinkle) * (p.size / 2.2 + 0.4);
-        ctx.fillStyle = p.warm ? "#ff9a45" : "#e8ecf2";
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      rafId = requestAnimationFrame(draw);
-    }
-
-    resize();
-    window.addEventListener("resize", resize);
-    canvas.dataset.active = "1";
-    rafId = requestAnimationFrame(draw);
-  }
-
   /* ---------- 工卡交互：聚光灯跟随 + 轻微 3D 倾斜 ----------
      作用：Hero 区的 .id-card（工卡）在鼠标移动时：
      - 聚光灯层（.id-spotlight）的高光中心跟随鼠标（--sx / --sy 变量）
@@ -683,6 +688,7 @@
 
     var ctx = trailCanvas.getContext("2d");
     var ringX = -100, ringY = -100;   // 圆环当前坐标（延迟跟随）
+    var ringScale = 1, ringScaleTarget = 1; // 悬停放大走 transform scale（不动画宽高）
     var mouseX = -100, mouseY = -100; // 鼠标目标坐标
     var trail = [];
     var rafId = null;
@@ -722,7 +728,8 @@
       // 圆环平滑插值跟随（0.16 = 延迟感，越小越“飘”）
       ringX += (mouseX - ringX) * 0.16;
       ringY += (mouseY - ringY) * 0.16;
-      ring.style.transform = "translate3d(" + ringX + "px, " + ringY + "px, 0)";
+      ringScale += (ringScaleTarget - ringScale) * 0.18;
+      ring.style.transform = "translate3d(" + ringX + "px, " + ringY + "px, 0) scale(" + ringScale + ")";
       dot.style.transform = "translate3d(" + mouseX + "px, " + mouseY + "px, 0)";
 
       // 拖尾粒子
@@ -754,6 +761,7 @@
       var interactive = el && el.closest &&
         el.closest("a, button, .course-card, .skill-card, .photo-container, .id-card");
       ring.classList.toggle("is-active", !!interactive);
+      ringScaleTarget = interactive ? 1.65 : 1;
     }, { passive: true });
 
     // 鼠标离开窗口时隐藏光标
@@ -771,9 +779,8 @@
     initLang();
     initHeader();
     initBurger();
-    initReveal();
+    initGsapScroll();
     initScrollSpy();
-    initBgParticles();
     initIdCard();
     initPhotoXray();
     initCustomCursor();
