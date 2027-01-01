@@ -342,15 +342,21 @@
       return;
     }
     gsap.registerPlugin(ScrollTrigger);
+    // 移动端地址栏伸缩不触发 ScrollTrigger 重算，避免动画位置跳动
+    ScrollTrigger.config({ ignoreMobileResize: true });
     var EASE = "power3.out";
+    // 小屏动效收一档：位移减半、时长略短（Emil：移动端更克制）
+    var isSmall = window.matchMedia("(max-width: 760px)").matches;
+    var distScale = isSmall ? 0.55 : 1;
+    var durScale = isSmall ? 0.85 : 1;
 
     function revealIn(targets, vars) {
       gsap.utils.toArray(targets).forEach(function (el) {
         gsap.fromTo(el,
-          { opacity: 0, y: vars.y || 36, x: vars.x || 0 },
+          { opacity: 0, y: (vars.y || 36) * distScale, x: (vars.x || 0) * distScale },
           {
             opacity: 1, y: 0, x: 0,
-            duration: vars.duration || 0.9,
+            duration: (vars.duration || 0.9) * durScale,
             delay: vars.delay || 0,
             ease: EASE,
             scrollTrigger: { trigger: vars.trigger || el, start: "top 86%", once: true },
@@ -362,15 +368,17 @@
       });
     }
 
-    // Hero 入场序列
+    // Hero 入场序列（小屏位移/时长同比例收一档）
+    function hy(v) { return v * distScale; }
+    function hd(v) { return v * durScale; }
     gsap.timeline({ defaults: { ease: EASE } })
-      .fromTo(".hero-kicker", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7 })
-      .fromTo(".hero-name", { opacity: 0, y: 56 }, { opacity: 1, y: 0, duration: 1.0 }, "-=0.45")
-      .fromTo(".hero-sub", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8 }, "-=0.6")
-      .fromTo(".hero-cta .btn", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08 }, "-=0.5")
-      .fromTo(".hero-next", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6 }, "-=0.4")
-      .fromTo(".id-card", { opacity: 0, y: 40, scale: 0.98 },
-        { opacity: 1, y: 0, scale: 1, duration: 1.0,
+      .fromTo(".hero-kicker", { opacity: 0, y: hy(18) }, { opacity: 1, y: 0, duration: hd(0.7) })
+      .fromTo(".hero-name", { opacity: 0, y: hy(56) }, { opacity: 1, y: 0, duration: hd(1.0) }, "-=0.45")
+      .fromTo(".hero-sub", { opacity: 0, y: hy(24) }, { opacity: 1, y: 0, duration: hd(0.8) }, "-=0.6")
+      .fromTo(".hero-cta .btn", { opacity: 0, y: hy(18) }, { opacity: 1, y: 0, duration: hd(0.6), stagger: 0.08 }, "-=0.5")
+      .fromTo(".hero-next", { opacity: 0, y: hy(14) }, { opacity: 1, y: 0, duration: hd(0.6) }, "-=0.4")
+      .fromTo(".id-card", { opacity: 0, y: hy(40), scale: 0.98 },
+        { opacity: 1, y: 0, scale: 1, duration: hd(1.0),
           clearProps: "transform,opacity" }, "-=0.9");
 
     // 各 section：kicker + 标题
@@ -599,13 +607,15 @@
       spawnParticles(mouseX, mouseY);
     }, { passive: true });
 
-    container.addEventListener("touchend", function () {
+    function endTouch() {
       clearTimeout(touchTimer);
       isHovering = false;
       container.classList.remove("is-hovering");
       xrayImg.style.clipPath = "circle(0px at 50% 50%)";
       xrayImg.style.webkitClipPath = "circle(0px at 50% 50%)";
-    });
+    }
+    container.addEventListener("touchend", endTouch);
+    container.addEventListener("touchcancel", endTouch);
   }
 
   /* ---------- 工卡交互：聚光灯跟随 + 轻微 3D 倾斜 ----------
