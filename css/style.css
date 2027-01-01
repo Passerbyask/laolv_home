@@ -23,9 +23,9 @@
   --accent-bright: #ffa040; /* 亮橙：hover、高光 */
   --accent-pale: #ffc27d;   /* 浅橙：光晕中心、细节点缀 */
   /* 主色透明度只留三档语义 token（原 8 档手写 rgba 已收敛） */
-  --accent-subtle: var(--accent-subtle);  /* 极淡底光、氛围 */
-  --accent-soft: var(--accent-soft);    /* 标签底、图标底板 */
-  --accent-strong: var(--accent-strong);  /* 边框、投影、光晕 */
+  --accent-subtle: rgba(255, 128, 0, 0.07);  /* 极淡底光、氛围 */
+  --accent-soft: rgba(255, 128, 0, 0.14);    /* 标签底、图标底板 */
+  --accent-strong: rgba(255, 128, 0, 0.30);  /* 边框、投影、光晕 */
   /* 动效 token（Emil 标准）：入场 ease-out，永不 ease-in；只动 transform/opacity */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -40,7 +40,11 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent; /* 触摸时不闪灰色高亮块 */
+}
 
 body {
   background: var(--bg);
@@ -64,6 +68,9 @@ img, svg { display: block; }
 
 a { color: inherit; text-decoration: none; }
 
+/* 触摸目标：去掉双击缩放等待，点击更跟手 */
+a, button { touch-action: manipulation; }
+
 section { scroll-margin-top: var(--header-h); }
 
 .accent { color: var(--accent); }
@@ -74,6 +81,7 @@ section { scroll-margin-top: var(--header-h); }
    视觉：2 条斜向柔光光束缓慢扫过，液态渐变层垫底增强纵深。
    想调：光束颜色/透明度改 .beam-1/.beam-3 的渐变（引用 accent token）；
    扫动速度改 @keyframes beam-sweep-* 时长；材质强度改 .liquid-glow。
+   ============================================================ */
 
 .bg-anim {
   position: fixed;
@@ -280,6 +288,7 @@ main,
 .hero {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh; /* 移动端地址栏伸缩时不跳动 */
   display: flex;
   align-items: center;
   padding: calc(var(--header-h) + 40px) clamp(20px, 6vw, 80px) 60px;
@@ -371,6 +380,7 @@ main,
 .id-card {
   position: relative;
   width: clamp(280px, 30vw, 450px);
+  max-width: 100%; /* 小屏（如 320px）不溢出 */
   padding: 14px;
   border-radius: 22px;
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
@@ -493,6 +503,11 @@ main,
   border: 1px solid var(--line);
   cursor: none;
   background: var(--panel);
+  /* 长按 X 光时不弹系统菜单/不选中图片 */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-y; /* 纵向仍可滚页，横向滑动跟随 X 光 */
 }
 
 .photo-base,
@@ -1255,8 +1270,17 @@ main,
    · 想完全关闭：删掉这三处样式 + HTML 里的三个元素，并恢复 cursor 默认
    ============================================================ */
 
+/* 自定义光标元素默认隐藏（触摸设备不占位、不产生空白区），
+   仅在有鼠标的设备上由下方 media query 显示 */
+.cursor-dot,
+.cursor-ring,
+.cursor-trail { display: none; }
+
 /* 全局隐藏系统光标（桌面端），改用自定义光标 */
 @media (hover: hover) and (pointer: fine) {
+  .cursor-dot,
+  .cursor-ring,
+  .cursor-trail { display: block; }
   body,
   body a,
   body button,
@@ -1333,6 +1357,22 @@ main,
 .skill-card:active,
 .project-featured:active { transform: translateY(-2px) scale(0.99); }
 
+/* 触摸设备：点按后 hover 样式会粘住不走，逐项复位（:active 回弹保留） */
+@media (hover: none) {
+  .btn-primary:hover:not(:active),
+  .btn-ghost:hover:not(:active) { transform: none; box-shadow: none; }
+  .btn-ghost:hover:not(:active) { border-color: var(--line); color: var(--text); }
+  .lang-toggle:hover:not(:active) { transform: none; border-color: var(--line); color: var(--text); }
+  .chip:hover:not(:active) { border-color: var(--line); color: var(--text); }
+  .course-card:hover:not(:active),
+  .skill-card:hover:not(:active) { transform: none; border-color: var(--line); background: var(--panel); }
+  .course-card:hover:not(:active) .course-icon { transform: none; box-shadow: none; }
+  .project-featured:hover:not(:active) { border-color: var(--line); }
+  .footer-top:hover:not(:active) { color: var(--muted); }
+  .main-nav a:hover:not(.active) { color: var(--muted); }
+  .id-card:hover .id-spotlight { opacity: 0; }
+}
+
 /* ============================================================
    响应式
    移动端适配：960px 和 760px 两档断点
@@ -1346,6 +1386,11 @@ main,
 
   .hero-content { order: 1; }
   .hero-photo { order: 2; }
+
+  /* 单列居中时 flex 行也要居中（原先按钮/NEXT STEP 靠左） */
+  .hero-sub { margin-left: auto; margin-right: auto; }
+  .hero-cta { justify-content: center; }
+  .hero-next { justify-content: center; flex-wrap: wrap; }
 
   .photo-container {
     width: clamp(220px, 50vw, 320px);
@@ -1362,7 +1407,30 @@ main,
 @media (max-width: 760px) {
   :root { --header-h: 62px; }
 
-  .nav-burger { display: flex; }
+  /* 安全区（刘海/圆角屏）：顶栏与页脚避开 */
+  .site-header {
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+  .site-footer { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+
+  /* 触摸目标 ≥44px */
+  .brand { padding: 10px 0; }
+  .lang-toggle {
+    min-height: 44px;
+    padding: 10px 18px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .nav-burger {
+    display: flex;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .footer-top { padding: 12px 0; }
 
   .main-nav {
     position: fixed;
@@ -1376,16 +1444,21 @@ main,
     backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--line);
     padding: 8px 24px 18px;
+    max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto;
     transform: translateY(-120%);
-    transition: transform var(--dur-med) var(--ease-out);
+    visibility: hidden; /* 关闭时不可见也不可聚焦 */
+    transition: transform var(--dur-med) var(--ease-out), visibility 0s var(--dur-med);
   }
 
-  .site-header.nav-open .main-nav { transform: translateY(0); }
-
-  .photo-container {
-    width: clamp(180px, 55vw, 260px);
-    height: clamp(230px, 70vw, 340px);
+  .site-header.nav-open .main-nav {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform var(--dur-med) var(--ease-out), visibility 0s;
   }
+
+  /* 工卡内照片（特异性需压过 .id-card .photo-container，原媒体查询规则一直未生效） */
+  .id-card .photo-container { height: clamp(260px, 74vw, 340px); }
 
   .main-nav a {
     padding: 14px 0;
@@ -1398,14 +1471,69 @@ main,
   .site-header.nav-open .nav-burger span:nth-child(2) { opacity: 0; }
   .site-header.nav-open .nav-burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-  .hero { padding-top: calc(var(--header-h) + 60px); }
+  .hero {
+    padding-top: calc(var(--header-h) + 40px);
+    padding-bottom: 48px;
+  }
 
+  /* Hero 文案小屏收字距，英文版 kicker/NEXT STEP 不再溢出 */
+  .hero-kicker {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    padding: 7px 14px;
+    max-width: 100%;
+    text-align: center;
+  }
+  .hero-name { font-size: clamp(3.6rem, 17vw, 4.2rem); }
+  .hero-sub { font-size: 1rem; margin-bottom: 32px; }
+  .hero-cta { margin-bottom: 40px; }
   .hero-cta .btn { width: 100%; justify-content: center; }
+  .hero-next { font-size: 0.72rem; letter-spacing: 0.14em; gap: 10px; }
+  .next-value { padding-left: 10px; }
+
+  .hero-watermark { font-size: 11rem; }
+
+  .marquee { padding: 12px 0; }
+  .marquee-track span { font-size: 1rem; }
+
+  /* 区块间距小屏收紧 */
+  .section { padding: 64px 20px; }
+  .section-title { margin-bottom: 24px; }
+  .lead { margin-bottom: 32px; }
+  .about-quote { padding: 24px 20px 24px 42px; }
+  .quote-mark { left: 12px; font-size: 3rem; }
 
   .timeline { padding-left: 26px; }
   .timeline-marker { left: -33px; }
+  .timeline-item { padding-bottom: 40px; }
 
-  .hero-watermark { font-size: 11rem; }
+  /* 项目卡与数据条：小屏数据条固定两列（原 minmax 在 375px 下塌成单列四行） */
+  .project-featured { padding: 24px 20px; margin-bottom: 48px; }
+  .project-visual { min-height: 240px; }
+  .project-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 16px;
+  }
+  .stat-num { font-size: 1.45rem; }
+
+  .course-card { padding: 22px 20px; }
+  .skill-card { padding: 26px 22px; }
+  .chip { padding: 8px 14px; }
+  .chip-sm { font-size: 0.75rem; padding: 7px 12px; }
+
+  /* 联系按钮整行，邮箱长地址不溢出 */
+  .contact-actions .btn {
+    width: 100%;
+    max-width: 360px;
+    justify-content: center;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* 背景材质小屏降模糊半径，省 GPU */
+  .beam { filter: blur(26px); }
+  .liquid-glow { filter: blur(40px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
