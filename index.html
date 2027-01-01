@@ -20,22 +20,15 @@
 </head>
 <body>
 
-  <!-- ===================== 背景动画层（Beams 扫射光束 + 氛围光 + 尘埃粒子） =====================
-       · 4 条 .beam 是斜向扫过的柔光光束（React Bits Beams 风格），深色底上扫动很有冲击力
-       · .aurora-glow 是中央极淡的氛围光（增强纵深但不抢眼）
-       · .bg-canvas 是尘埃粒子画布，由 js/main.js 的 initBgParticles 驱动
-       · 想调整光束颜色/速度/数量看 css/style.css 的背景动画层区块
-  ======================================================================== -->
+  <!-- 背景层（2027-01 升级做减法）：2 条低透明度光束 + 一层液态渐变材质，
+       尘埃粒子已撤。调光束看 css/style.css 的 .beam，调材质看 .liquid-glow -->
   <div class="bg-anim" aria-hidden="true">
     <div class="beams">
       <span class="beam beam-1"></span>
-      <span class="beam beam-2"></span>
       <span class="beam beam-3"></span>
-      <span class="beam beam-4"></span>
     </div>
-    <span class="aurora-glow"></span>
+    <span class="liquid-glow"></span>
   </div>
-  <canvas class="bg-canvas" aria-hidden="true"></canvas>
 
   <!-- ===================== 顶部导航 =====================
        · 导航链接指向各 section 的 id（#about / #experience / ...）
@@ -495,6 +488,10 @@
   <div class="cursor-ring" aria-hidden="true"></div>
   <canvas class="cursor-trail" aria-hidden="true"></canvas>
 
+  <!-- GSAP 滚动编排（CDN 加载失败时 main.js 自动降级为直接显示） -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="js/main.js"></script>
+  <noscript><style>.reveal { opacity: 1; transform: none; }</style></noscript>
 </body>
 </html>
